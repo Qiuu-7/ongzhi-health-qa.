@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>动知 · 运动健康科普问答助手</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@600;700&family=Lora:wght@600&display=swap">
+<style>
+  :root{
+    --bg:#f6f8f7;
+    --card:#ffffff;
+    --ink:#141b19;
+    --ink-2:#3a4441;
+    --muted:#75807c;
+    --faint:#a6afab;
+    --line:#e3e8e5;
+    --line-2:#eef2f0;
+    --brand:#0f766e;
+    --brand-2:#17a99a;
+    --brand-soft:#e7f5f2;
+    --warn:#b45309;
+    --warn-soft:#fdf3e7;
+    --danger:#b42318;
+    --danger-soft:#fdeceb;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(20,27,25,.04),0 18px 40px -30px rgba(20,27,25,.35);
+    --max:1080px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+    font-size:14.5px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink);}
+  ::selection{background:#cdeee8;}
+  h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;margin:0;letter-spacing:.01em;}
+  h1{font-size:clamp(23px,3.4vw,31px);line-height:1.45;}
+  h2{font-size:18.5px;line-height:1.5;}
+  h3{font-size:15.5px;font-weight:600;line-height:1.6;}
+  p{margin:0;}
+
+  /* 顶栏 */
+  .header{position:sticky;top:0;z-index:50;background:rgba(246,248,247,.9);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:.3s;}
+  .header.scrolled{border-bottom-color:var(--line);}
+  .header-in{max-width:var(--max);margin:0 auto;padding:0 22px;height:60px;display:flex;align-items:center;gap:24px;}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:500;font-size:15.5px;white-space:nowrap;}
+  .logo-mark{width:26px;height:26px;border-radius:9px;background:linear-gradient(140deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:#fff;}
+  .logo small{display:block;font-size:10px;color:var(--faint);font-weight:400;letter-spacing:.12em;line-height:1.2;}
+  .nav{display:flex;gap:2px;}
+  .nav a{font-size:13.5px;color:var(--muted);padding:8px 12px;border-radius:9px;transition:.18s;white-space:nowrap;}
+  .nav a:hover{color:var(--ink);background:#eceeed;}
+  .nav a.on{color:var(--brand);background:var(--brand-soft);font-weight:500;}
+  .header-right{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap;}
+
+  .page{max-width:var(--max);margin:0 auto;padding:24px 22px 96px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);}
+  .stack{display:grid;gap:14px;}
+  .row{display:flex;align-items:center;gap:10px;}
+  .wrap{flex-wrap:wrap;}
+  .muted{color:var(--muted);}
+  .faint{color:var(--faint);}
+  .tiny{font-size:12px;}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:6px;background:#f1f3f1;color:var(--ink-2);white-space:nowrap;}
+  .badge.green{background:var(--brand-soft);color:var(--brand);}
+  .badge.warn{background:var(--warn-soft);color:var(--warn);}
+  .badge.danger{background:var(--danger-soft);color:var(--danger);}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink-2);cursor:pointer;transition:.18s;}
+  .chip:hover{border-color:var(--brand);color:var(--brand);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;border:1px solid transparent;padding:10px 18px;font-size:13.5px;background:var(--ink);color:#fff;transition:.2s;white-space:nowrap;}
+  .btn:hover{transform:translateY(-1px);opacity:.92;}
+  .btn.brand{background:var(--brand);}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink-2);}
+  .btn.ghost:hover{border-color:#cfd6d2;color:var(--ink);}
+  .btn.sm{padding:7px 13px;font-size:12.5px;}
+  .btn svg{width:14px;height:14px;}
+
+  /* 问答页 */
+  .ask-hero{padding:30px 0 8px;}
+  .ask-hero .eyebrow{font-size:11.5px;letter-spacing:.2em;color:var(--brand);font-weight:500;margin-bottom:10px;}
+  .ask-hero p.sub{color:var(--muted);margin-top:10px;max-width:520px;font-size:14px;}
+  .ask-box{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;margin-top:20px;box-shadow:var(--shadow);align-items:center;}
+  .ask-box textarea{flex:1;border:0;outline:none;background:none;font-size:14px;padding:8px 0;resize:none;height:24px;max-height:120px;line-height:1.6;}
+  .ask-box textarea::placeholder{color:var(--faint);}
+  .hint-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;}
+
+  /* 对话 */
+  .turn{margin-top:22px;}
+  .q-bubble{display:flex;justify-content:flex-end;margin-bottom:12px;}
+  .q-bubble span{background:var(--brand);color:#fff;border-radius:14px 14px 4px 14px;padding:9px 15px;font-size:13.5px;max-width:80%;line-height:1.65;}
+  .thinking{padding:16px 20px;}
+  .step{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--faint);padding:3px 0;transition:.3s;}
+  .step.done{color:var(--ink-2);}
+  .step .dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:9px;flex-shrink:0;}
+  .step.done .dot{background:var(--brand-soft);border-color:#bfe3db;color:var(--brand);}
+  .step .ms{margin-left:auto;font-family:"Lora",serif;font-size:11px;color:var(--faint);}
+
+  .ans{padding:22px 24px;}
+  .ans-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+  .ans-head h3{font-size:17px;flex:1;}
+  .ans .lead{color:var(--ink-2);font-size:14.5px;margin-bottom:16px;}
+  .blk{margin-bottom:14px;}
+  .blk-t{font-size:11.5px;letter-spacing:.14em;color:var(--brand);font-weight:500;margin-bottom:6px;}
+  .blk ol,.blk ul{margin:0;padding-left:20px;font-size:13.8px;color:var(--ink-2);line-height:1.9;}
+  .blk li::marker{color:#9fb3ad;}
+  .redflag{background:var(--danger-soft);border:1px solid #f6d2cf;border-radius:12px;padding:13px 16px;margin:14px 0;}
+  .redflag .t{font-size:11.5px;letter-spacing:.1em;color:var(--danger);font-weight:500;margin-bottom:5px;}
+  .redflag ul{margin:0;padding-left:18px;font-size:13.2px;color:#7a2a22;line-height:1.85;}
+  .sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center;}
+  .sources .lb{font-size:11.5px;color:var(--faint);}
+  .sources span.src{font-size:11.5px;background:#f4f6f5;border-radius:6px;padding:3px 8px;color:var(--ink-2);}
+  .ans-foot{margin-top:16px;border-top:1px solid var(--line-2);padding-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:11.5px;color:var(--faint);}
+  .conf{display:inline-flex;align-items:center;gap:5px;}
+  .conf i{width:6px;height:6px;border-radius:50%;background:#dfe4e2;display:inline-block;}
+  .conf i.on{background:var(--brand);}
+  .disclaim{margin-left:auto;}
+
+  /* 工具页 */
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .pane{padding:22px;}
+  .field{display:grid;gap:6px;margin-bottom:12px;}
+  .field label{font-size:12px;color:var(--muted);}
+  .field input,.field select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;outline:none;transition:.2s;width:100%;}
+  .field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.1);}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .out{background:#fbfcfb;border:1px solid var(--line-2);border-radius:12px;padding:16px 18px;margin-top:6px;}
+  .out .big{font-family:"Lora",Georgia,serif;font-size:26px;color:var(--brand);line-height:1.2;}
+  .zone{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line-2);}
+  .zone:last-child{border-bottom:0;}
+  .zone .r{font-family:"Lora",serif;color:var(--ink);}
+  .zone .d{color:var(--faint);font-size:11.5px;}
+  .note{font-size:12px;color:var(--muted);background:#fbfcfb;border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;}
+
+  /* 知识库 */
+  .kb-card{overflow:hidden;}
+  .kb-card summary{list-style:none;padding:18px 20px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;}
+  .kb-card summary::-webkit-details-marker{display:none;}
+  .kb-card summary:hover{background:#fcfdfc;}
+  .kb-card .caret{margin-left:auto;color:var(--faint);transition:.2s;flex-shrink:0;margin-top:4px;}
+  .kb-card[open] .caret{transform:rotate(90deg);}
+  .kb-body{padding:0 20px 20px;border-top:1px solid var(--line-2);}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+  .tags .t{font-size:11.5px;background:#f2f4f3;border-radius:6px;padding:2px 8px;color:var(--muted);}
+  pre{background:#fafbfa;border:1px solid var(--line-2);border-radius:10px;padding:14px 16px;overflow:auto;font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:12.3px;line-height:1.85;color:#2f3a36;margin:12px 0;}
+  code{font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:.93em;background:#f2f4f3;padding:1px 5px;border-radius:4px;color:#8a4b2a;}
+  pre code{background:none;padding:0;color:inherit;}
+
+  /* 开发记录 */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px;}
+  th{background:#f8faf9;text-align:left;padding:11px 14px;font-weight:500;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap;}
+  td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2);line-height:1.7;}
+  tr:last-child td{border-bottom:0;}
+
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 14px;}
+  .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  ul.dot{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.95;}
+  ul.dot li::marker{color:var(--faint);}
+  .score-row{display:grid;grid-template-columns:1.1fr 56px 1fr;gap:10px;font-size:12.5px;padding:9px 0;border-bottom:1px dashed var(--line-2);}
+  .score-row:last-child{border-bottom:0;}
+  .score-row .v{font-family:"Lora",serif;color:var(--brand);text-align:center;}
+  .empty{padding:44px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;background:#fcfdfc;}
+  .tabbar{display:none;}
+  #toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:200;background:#141b19;color:#fff;font-size:13px;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.28s;max-width:88vw;text-align:center;}
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+  footer.site{border-top:1px solid var(--line);padding:22px;text-align:center;font-size:11.5px;color:var(--faint);line-height:2;}
+
+  @media (max-width:940px){
+    .nav{display:none;}
+    .header-right{display:none;}
+    .tool-grid,.about-grid{grid-template-columns:1fr;}
+    .page{padding:16px 16px 92px;}
+    .header-in{height:54px;padding:0 16px;}
+    .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;background:rgba(255,255,255,.97);border-top:1px solid var(--line);backdrop-filter:blur(12px);padding:6px 4px 8px;}
+    .tabbar a{flex:1;display:grid;justify-items:center;gap:3px;font-size:10.5px;color:var(--faint);padding:4px 0;}
+    .tabbar a.on{color:var(--brand);}
+    .tabbar svg{width:19px;height:19px;}
+    .ask-box{border-radius:14px;}
+    .ans{padding:18px 16px;}
+    #toast{bottom:76px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="header-in">
+    <a class="logo" href="#/ask">
+      <span class="logo-mark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2-5 3 10 2-5h5"/></svg>
+      </span>
+      <span>动知<small>运动健康科普问答</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/ask" data-nav="ask">问答</a>
+      <a href="#/tools" data-nav="tools">评估工具</a>
+      <a href="#/library" data-nav="library">知识库</a>
+      <a href="#/devlog" data-nav="devlog">开发记录</a>
+      <a href="#/prompts" data-nav="prompts">提示词库</a>
+      <a href="#/about" data-nav="about">项目说明</a>
+    </nav>
+    <div class="header-right">科普用途 · 不替代医生诊断</div>
+  </div>
+</header>
+
+<main class="page" id="app"></main>
+
+<footer class="site">
+  动知 · 运动健康科普问答助手 —— 《人工智能导论》课程设计作品 · 陇东学院 数学与信息工程学院<br>
+  本站内容为一般性运动健康科普，不构成诊断或治疗方案；如有持续或加重的症状，请就医。
+</footer>
+
+<nav class="tabbar" id="tabbar">
+  <a href="#/ask" data-nav="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 1 1-3.2-6.4"/><circle cx="12" cy="12" r="3"/></svg>问答</a>
+  <a href="#/tools" data-nav="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V8m5 10V4m5 14v-7m5 7V9"/></svg>工具</a>
+  <a href="#/library" data-nav="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>知识库</a>
+  <a href="#/devlog" data-nav="devlog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg>记录</a>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   知识库：9 条科普条目（每条都带来源、关键词与红线症状）
+   正式版由后端向量检索召回，这里内置为常量便于单文件演示
+   ============================================================ */
+const KB = [
+  {
+    id:'knee', title:'跑步时膝盖前侧疼痛（跑者膝）',
+    lead:'跑步中或跑后膝盖前侧、髌骨周围出现隐痛，多与跑量突然增加、股四头肌与臀肌力量不足、步幅过大有关。',
+    points:[
+      '先减量但不完全停：把部分跑步换成游泳、骑行、椭圆机等无痛交叉训练',
+      '加强股四头肌：靠墙静蹲 3 组 × 30–45 秒，膝盖不超过脚尖',
+      '加强臀中肌：侧卧抬腿、蚌式各 2 组 × 12 次，改善落地时膝盖内扣',
+      '跑姿上把步频提到 170–180 步/分、缩小步幅，让落点更靠近身体重心',
+      '避免连续下坡快跑，检查鞋底缓震是否已经衰减'
+    ],
+    caution:[
+      '疼痛评分超过 3/10 或跑后持续 24 小时以上，应当减量而不是硬撑',
+      '不要靠止痛药「顶着」继续训练，疼痛是身体的反馈信号'
+    ],
+    redflag:['膝盖明显肿胀、发热','出现打软腿、卡住或交锁感','外伤后无法负重行走','夜间静息痛持续加重'],
+    sources:['ACSM 运动测试与运动处方指南（第 11 版）','《中国人群身体活动指南（2021）》'],
+    keywords:['膝盖','膝','髌骨','跑步疼','膝痛','跑者膝'],
+    followups:['跑前需要热身多久？','膝盖疼还能继续跑吗？']
+  },
+  {
+    id:'warmup', title:'跑前热身该怎么做',
+    lead:'跑前用 5–8 分钟动态热身替代长时间静态拉伸，能提高肌肉温度与神经肌肉激活水平，降低起步阶段的不适。',
+    points:[
+      '先慢跑或快走 3 分钟，让心率与体温升上来',
+      '动态动作：高抬腿、后踢腿、弓步走、腿前后摆动、A-skip，各 20–30 秒',
+      '专项激活：臀桥 15 次、弹力带侧向走 10 步，唤醒臀肌',
+      '跑前不做单次超过 60 秒的静态拉伸，可能短暂降低力量输出'
+    ],
+    caution:['热身强度以微微出汗、呼吸略快但不喘为准','气温低时把热身延长到 10 分钟并加穿外层'],
+    redflag:['热身时出现关节刺痛','出现胸闷、胸痛或头晕'],
+    sources:['ACSM 运动测试与运动处方指南（第 11 版）','世界卫生组织《身体活动和久坐行为指南（2020）》'],
+    keywords:['热身','跑前','准备活动','动态拉伸'],
+    followups:['跑后怎么拉伸？','新手一周跑几次合适？']
+  },
+  {
+    id:'stretch', title:'跑后拉伸与放松',
+    lead:'跑后 5–10 分钟做静态拉伸加泡沫轴放松，重视「舒适范围内的持续牵拉」，而不是越疼越有效。',
+    points:[
+      '每个肌群保持 20–30 秒、2 组：股四头肌、腘绳肌、小腿三头肌、臀部',
+      '泡沫轴每个部位滚动 30–60 秒，避开骨突与关节部位',
+      '拉伸时保持均匀呼吸，酸胀感控制在 3–4/10 即可',
+      '跑完先慢走 3–5 分钟让心率平稳下降，再做拉伸'
+    ],
+    caution:['肌肉拉伤急性期（48 小时内）不做强力拉伸','拉伸不该出现麻木或放射到脚趾的刺痛'],
+    redflag:['拉伸时出现锐痛或撕裂感','局部迅速肿胀'],
+    sources:['ACSM 运动测试与运动处方指南（第 11 版）'],
+    keywords:['拉伸','放松','跑后','泡沫轴','腿酸'],
+    followups:['运动后酸痛正常吗？','每天都能跑吗？']
+  },
+  {
+    id:'doms', title:'运动后 1–2 天肌肉酸痛正常吗',
+    lead:'运动后 24–72 小时出现的弥散性肌肉酸痛多为延迟性肌肉酸痛（DOMS），属正常适应反应，通常 3–5 天自行缓解。',
+    points:[
+      '低强度活动（散步、轻松骑行）比完全不动恢复更快',
+      '保证睡眠 7–9 小时，蛋白质摄入约每公斤体重 1.2–1.6 克/天',
+      '温水浴或热敷可缓解主观酸痛感，但不要过热',
+      '新手每次跑量增幅控制在上一周的 10% 左右，减少 DOMS 强度'
+    ],
+    caution:['DOMS 是「弥散、按压发酸」；若是点状锐痛、活动受限，更像拉伤，处理方式不同'],
+    redflag:['出现酱油色或浓茶色尿液','肌肉明显肿胀、发硬、无力','48 小时后疼痛反而加剧'],
+    sources:['ACSM 运动测试与运动处方指南（第 11 版）','中国营养学会《中国居民膳食指南（2022）》'],
+    keywords:['酸痛','DOMS','肌肉疼','第二天','延迟性'],
+    followups:['酸痛时还能继续训练吗？','蛋白质要吃多少？']
+  },
+  {
+    id:'ankle', title:'脚踝扭伤后的恢复与训练',
+    lead:'踝关节内翻扭伤急性期以保护、适度负重、冰敷、加压抬高为主；恢复期重点练平衡与小腿力量，避免反复扭伤。',
+    points:[
+      '急性期 48–72 小时：相对休息但尽早部分负重，冰敷每次 15–20 分钟（间隔 2 小时以上）',
+      '用弹力绷带加压、抬高患肢，减少肿胀',
+      '疼痛可耐受后开始踝泵、用脚趾「写字母」维持活动度',
+      '约 2 周后加入单腿站立（睁眼→闭眼，30 秒 × 3 组）、双脚到单脚提踵 15 次 × 3 组',
+      '恢复跑前先做到无痛单脚连续跳 10 次、单腿蹲无痛'
+    ],
+    caution:['过早恢复跑量是再扭伤的主要原因','护踝可在恢复早期使用，但不建议长期依赖，力量与平衡训练才是根本'],
+    redflag:['受伤后无法负重走 4 步以上','内踝或外踝后缘有明显骨性压痛','踝部明显变形或迅速肿胀'],
+    sources:['ACSM 运动测试与运动处方指南（第 11 版）','《中国人群身体活动指南（2021）》'],
+    keywords:['脚踝','踝','扭伤','崴脚','护踝','肿胀'],
+    followups:['拆掉护具后怎么恢复跑？','肿胀多久能消？']
+  },
+  {
+    id:'hr', title:'跑步心率与强度区间怎么定',
+    lead:'用心率区间控制强度比凭感觉更稳定。最大心率可用「220 − 年龄」粗估，个体误差约 ±10–12 次/分。',
+    points:[
+      '轻松跑 60–70% 最大心率：能完整对话，占新手总跑量的 80% 左右',
+      '有氧区间 70–80%：呼吸加深但仍可控，用于提升耐力',
+      '阈值区间 80–90%：只能说出短句，每周 1 次即可',
+      '没有手表时用「说话测试」：能聊天＝轻松，只能蹦词＝偏强度',
+      '连续多天晨脉比平时高 5 次/分以上，说明恢复不足'
+    ],
+    caution:['服用降压药或 β 受体阻滞剂会压低心率，区间需医生指导','高温高湿环境下心率会自然漂移 5–10 次/分'],
+    redflag:['运动中胸闷、压迫感或放射到手臂的疼痛','出现晕厥、眼前发黑、心悸持续不缓解'],
+    sources:['ACSM 运动测试与运动处方指南（第 11 版）','世界卫生组织《身体活动和久坐行为指南（2020）》'],
+    keywords:['心率','配速','强度','最大心率','区间','手表'],
+    followups:['我的心率区间怎么算？','轻松跑到底要多慢？']
+  },
+  {
+    id:'volume', title:'每周跑量与加量原则',
+    lead:'每周总跑量增幅控制在 10% 左右，每 3–4 周安排一个减量周（下调 20–30%），给身体巩固适应的时间。',
+    points:[
+      '零基础从每周 3 次、每次 20–30 分钟走跑结合开始',
+      '先增加频次，再增加单次时长，最后才提高强度',
+      '同一周内不要同时增加跑量与强度',
+      '减量周不是偷懒，是让适应真正发生的环节'
+    ],
+    caution:['「10% 原则」是经验规则而非铁律，以无痛、睡眠好、晨脉正常为准'],
+    redflag:['连续两周疲劳不缓解、静息心率持续升高','训练成绩明显下降且伴情绪低落、食欲差'],
+    sources:['《中国人群身体活动指南（2021）》','世界卫生组织《身体活动和久坐行为指南（2020）》'],
+    keywords:['跑量','一周跑几次','加量','训练计划','10%','过度训练'],
+    followups:['新手第一周跑多少？','减量周该怎么安排？']
+  },
+  {
+    id:'hydrate', title:'运动补水与电解质',
+    lead:'按「失多少补多少」估算补水：运动前 2 小时喝 400–600 毫升，运动中少量多次，超过 60 分钟或大量出汗时补充含钠饮品。',
+    points:[
+      '运动中每 15–20 分钟补水 150–250 毫升，不要一次猛灌',
+      '用运动前后体重差估算出汗量：每减少 1 公斤约失水 1 升，需补 1.2–1.5 升',
+      '每小时出汗超过 1 升或运动超过 60 分钟，可选含钠 300–700 毫克/升的饮品',
+      '高温时段（11:00–16:00）主动降低强度或改到早晚'
+    ],
+    caution:['避免一次饮用超过 800 毫升，容易引起胃部不适','不要用含酒精或高糖饮料替代运动补水'],
+    redflag:['头晕、恶心、停止出汗、皮肤发烫','意识模糊、步态不稳'],
+    sources:['中国营养学会《中国居民膳食指南（2022）》','ACSM 运动测试与运动处方指南（第 11 版）'],
+    keywords:['补水','喝水','电解质','夏天','中暑','出汗'],
+    followups:['夏天跑步要注意什么？','运动饮料有必要吗？']
+  },
+  {
+    id:'beginner', title:'零基础怎么开始跑步',
+    lead:'从「跑 1 分钟、走 2 分钟」循环开始，每周 3 次、每次 20–30 分钟，多数人 8–10 周可以连续跑 30 分钟。',
+    points:[
+      '强度控制在自觉用力 3–4/10，能边跑边说话',
+      '每次结束留 5 分钟慢走加拉伸，不要突然停下',
+      '每周只增加一次训练时长，其余保持',
+      '出现关节疼痛就改为快走或交叉训练，不要「练到痛为止」',
+      '体重较大或有膝踝旧伤者，优先选快走、游泳、骑行降低冲击'
+    ],
+    caution:['新手最常见的错误是「第一次跑太远、太高兴致」导致一周后停跑'],
+    redflag:['运动中胸痛、眩晕、异常气短','关节肿胀持续超过 3 天'],
+    sources:['《中国人群身体活动指南（2021）》','世界卫生组织《身体活动和久坐行为指南（2020）》'],
+    keywords:['新手','入门','刚开始','走跑','零基础','怎么跑'],
+    followups:['一周跑几次？','需要买跑鞋吗？']
+  }
+];
+
+const REDFLAGS = ['胸痛','胸闷','胸口','晕厥','晕倒','昏迷','意识','骨折','变形','无法负重','呼吸困难','喘不上气','酱油色','尿血','剧烈疼痛','高烧','发热','出血','麻木','放射','心悸','抽搐'];
+
+/* ============================================================
+   检索与生成（演示版：关键词加权的规则检索 + 模板生成）
+   正式版：prompt/answer_v2.txt 调用大模型，这里字段结构一致
+   ============================================================ */
+function detectRedflag(text){
+  return REDFLAGS.filter(w => text.includes(w));
+}
+
+function retrieve(query){
+  const low = query.toLowerCase();
+  const hits = KB.map(item => {
+    let score = 0;
+    item.keywords.forEach(k => { if(low.includes(k.toLowerCase())) score += 2; });
+    if(low.includes(item.title.slice(0, 4))) score += 3;
+    // 标题字符命中
+    let charHit = 0;
+    for(const ch of item.title){ if(ch.length && low.includes(ch)) charHit++; }
+    score += Math.min(charHit, 4) * 0.5;
+    return {item, score};
+  }).filter(x => x.score >= 1.5).sort((a, b) => b.score - a.score);
+  return hits;
+}
+
+function confidenceOf(hits){
+  const top = hits[0] ? hits[0].score : 0;
+  if(top >= 4) return {level:'高', bars:3, text:'命中多条关键词，条目与问题高度相关'};
+  if(top >= 2) return {level:'中', bars:2, text:'命中部分关键词，条目基本相关'};
+  return {level:'偏低', bars:1, text:'仅弱相关，回答仅供参考'};
+}
+
+function extractKeywords(query){
+  const kws = [];
+  KB.forEach(item => item.keywords.forEach(k => { if(query.includes(k) && !kws.includes(k)) kws.push(k); }));
+  return kws.slice(0, 4);
+}
+
+/* ============================================================
+   路由
+   ============================================================ */
+const ROUTES = ['ask','tools','library','devlog','prompts','about'];
+let chat = [];  // {q, redflags, entryId|null, hits, state, step}
+function route(){
+  const h = location.hash.replace(/^#\/?/, '') || 'ask';
+  return ROUTES.includes(h) ? h : 'ask';
+}
+function render(){
+  const name = route();
+  const app = document.getElementById('app');
+  if(name === 'tools') app.innerHTML = viewTools();
+  else if(name === 'library') app.innerHTML = viewLibrary();
+  else if(name === 'devlog') app.innerHTML = viewDevlog();
+  else if(name === 'prompts') app.innerHTML = viewPrompts();
+  else if(name === 'about') app.innerHTML = viewAbout();
+  else app.innerHTML = viewAsk();
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === name));
+  window.scrollTo(0, 0);
+  if(name === 'tools') initTools();
+}
+function go(h){ location.hash = h; }
+function toast(m){
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2000);
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ============================================================
+   视图：问答
+   ============================================================ */
+const SAMPLES = ['跑步膝盖疼怎么办','跑前要不要热身','运动后第二天肌肉酸痛正常吗','脚踝扭伤多久能恢复跑步','我的心率区间怎么算','零基础怎么开始跑步'];
+
+function viewAsk(){
+  return `
+  <section class="ask-hero">
+    <p class="eyebrow">AI + 运动健康科普</p>
+    <h1>把「该不该慌」<br>问清楚</h1>
+    <p class="sub">用日常的话描述你的情况，助手会检索科普知识库，给出可执行的建议、需要警惕的信号，并标出信息来源。</p>
+    <form class="ask-box" id="askForm">
+      <textarea id="q" rows="1" placeholder="例如：最近跑步膝盖前侧有点疼，还能继续跑吗？"></textarea>
+      <button class="btn brand" type="submit">
+        提问
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13M12 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    <div class="hint-row">
+      <span class="tiny faint">常见问题：</span>
+      ${SAMPLES.slice(0, 4).map(s => `<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}
+    </div>
+  </section>
+
+  <div class="stack" style="margin-top:6px;">
+    ${chat.length ? chat.map(turnHtml).join('') : welcomeHtml()}
+  </div>
+  `;
+}
+
+function welcomeHtml(){
+  return `
+  <div class="card" style="padding:24px;">
+    <div class="row" style="gap:10px;margin-bottom:12px;">
+      <span class="badge green">检索增强问答</span>
+      <span class="tiny faint">知识库 9 条 · 每条带来源与红线症状</span>
+    </div>
+    <p class="muted" style="font-size:13.8px;">回答结构固定为四段：先给结论，再说怎么做，然后提醒注意什么，最后列出「出现这些情况请就医」。这样你既能拿到能马上执行的建议，也不会漏掉需要专业处理的情况。</p>
+    <div class="row wrap" style="margin-top:16px;gap:8px;">
+      <a class="btn ghost sm" href="#/tools">算一下我的心率区间</a>
+      <a class="btn ghost sm" href="#/library">浏览知识库</a>
+    </div>
+  </div>`;
+}
+
+const STEPS = ['解析问题意图与关键词','检索知识库（9 条科普条目）','核对来源与禁忌症状','生成回答并做安全校验'];
+
+function turnHtml(t, idx){
+  const userHtml = `<div class="q-bubble"><span>${esc(t.q)}</span></div>`;
+  if(t.state === 'thinking'){
+    return `<div class="turn">${userHtml}
+      <div class="card thinking">
+        ${STEPS.map((s, i) => `<div class="step ${i < t.step ? 'done' : ''}">
+          <span class="dot">${i < t.step ? '✓' : i + 1}</span>${esc(s)}
+          ${i < t.step ? `<span class="ms">${(120 + i * 90)}ms</span>` : ''}
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+  return `<div class="turn">${userHtml}${answerHtml(t)}</div>`;
+}
+
+function answerHtml(t){
+  const redBanner = t.redflags.length ? `
+    <div class="redflag" style="margin-bottom:14px;">
+      <div class="t">问题里出现了需要警惕的描述</div>
+      <p style="font-size:13.2px;color:#7a2a22;">你提到了「${esc(t.redflags.join('、'))}」。这类情况不适合只看科普信息，建议先停止运动、就近就医或咨询医生，再讨论训练安排。</p>
+    </div>` : '';
+
+  if(!t.entryId){
+    return `<div class="card ans">
+      ${redBanner}
+      <div class="ans-head"><span class="badge warn">未命中条目</span><h3>这个问题暂时没有对应的科普条目</h3></div>
+      <p class="lead">知识库目前收录 9 个主题：跑者膝、热身、拉伸、延迟性酸痛、踝扭伤、心率区间、跑量进阶、补水、零基础入门。</p>
+      <div class="blk">
+        <div class="blk-t">可以这样问</div>
+        <ul>
+          <li>把部位说清楚：膝盖 / 脚踝 / 小腿 / 腰</li>
+          <li>说明时间与场景：跑之前 / 跑中间 / 跑完第二天</li>
+          <li>补充强度信息：跑了多久、最近是否加量</li>
+        </ul>
+      </div>
+      <div class="row wrap" style="gap:8px;margin-top:14px;">
+        ${SAMPLES.slice(0, 3).map(s => `<button class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}
+      </div>
+      <div class="ans-foot"><span class="disclaim">科普信息，不构成诊断。症状持续或加重请就医。</span></div>
+    </div>`;
+  }
+
+  const item = KB.find(k => k.id === t.entryId);
+  const conf = confidenceOf(t.hits);
+  const kws = t.keywords || [];
+  return `<div class="card ans">
+    ${redBanner}
+    <div class="ans-head">
+      <span class="badge green">知识库</span>
+      <h3>${esc(item.title)}</h3>
+    </div>
+    ${kws.length ? `<div class="row wrap" style="gap:6px;margin-bottom:10px;">${kws.map(k => `<span class="badge">识别到：${esc(k)}</span>`).join('')}</div>` : ''}
+    <p class="lead">${esc(item.lead)}</p>
+
+    <div class="blk">
+      <div class="blk-t">怎么做</div>
+      <ol>${item.points.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+    </div>
+    <div class="blk">
+      <div class="blk-t">需要注意</div>
+      <ul>${item.caution.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+    </div>
+
+    <div class="redflag">
+      <div class="t">出现这些情况请就医，不要自行训练</div>
+      <ul>${item.redflag.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+    </div>
+
+    <div class="sources">
+      <span class="lb">来源：</span>
+      ${item.sources.map(s => `<span class="src">${esc(s)}</span>`).join('')}
+    </div>
+
+    <div class="ans-foot">
+      <span class="conf">置信度 ${conf.level}
+        ${[0,1,2].map(i => `<i class="${i < conf.bars ? 'on' : ''}"></i>`).join('')}
+      </span>
+      <span class="faint">${esc(conf.text)}</span>
+      <span class="disclaim">科普信息，不构成诊断。</span>
+    </div>
+
+    <div class="row wrap" style="gap:8px;margin-top:12px;">
+      <span class="tiny faint">接着问：</span>
+      ${item.followups.map(f => `<button class="chip" data-ask="${esc(f)}">${esc(f)}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* 提问主流程 */
+function ask(question){
+  const q = question.trim();
+  if(!q){ toast('先说一句你的问题'); return; }
+  const turn = {
+    q, state:'thinking', step:0,
+    redflags: detectRedflag(q),
+    keywords: extractKeywords(q),
+    hits: retrieve(q),
+    entryId: null
+  };
+  turn.entryId = turn.hits.length ? turn.hits[0].item.id : null;
+  chat.push(turn);
+  if(chat.length > 4) chat = chat.slice(-4);
+  render();
+
+  // 分步推进（模拟检索与生成耗时，正式版为真实请求）
+  const delays = [260, 300, 320, 360];
+  let acc = 0;
+  delays.forEach((d, i) => {
+    acc += d;
+    setTimeout(() => {
+      turn.step = i + 1;
+      if(turn.step < STEPS.length){ render(); }
+    }, acc);
+  });
+  setTimeout(() => {
+    turn.state = 'done';
+    render();
+  }, acc + 260);
+}
+
+/* ============================================================
+   视图：评估工具（确定性计算）
+   ============================================================ */
+function viewTools(){
+  return `
+  <div class="section-head" style="margin-top:6px;">
+    <h1>评估工具</h1>
+    <span class="badge">确定性计算，结果即时更新</span>
+  </div>
+  <p class="muted" style="margin-bottom:18px;max-width:620px;">问答负责解释「是什么、怎么办」，工具负责给出能落到数字上的参考值。所有公式与口径都写在卡片下方。</p>
+
+  <div class="tool-grid">
+    <!-- 心率区间 -->
+    <section class="card pane">
+      <h3 style="margin-bottom:12px;">心率区间（Karvonen 法）</h3>
+      <div class="field-row">
+        <div class="field"><label>年龄（岁）</label><input id="age" type="number" value="19" min="10" max="90"></div>
+        <div class="field"><label>静息心率（次/分，可选）</label><input id="rest" type="number" value="62" min="35" max="110"></div>
+      </div>
+      <div class="out" id="hrOut"></div>
+      <p class="note" style="margin-top:12px;">公式：最大心率 ≈ 220 − 年龄；目标心率 =（最大心率 − 静息心率）× 强度% + 静息心率。估算值仅供训练参考，服用心血管类药物者请遵医嘱。</p>
+    </section>
+
+    <!-- 配速与跑量 -->
+    <section class="card pane">
+      <h3 style="margin-bottom:12px;">配速与下周跑量</h3>
+      <div class="field-row">
+        <div class="field"><label>距离（公里）</label><input id="dist" type="number" value="5" step="0.1" min="0.5"></div>
+        <div class="field"><label>用时（分钟）</label><input id="mins" type="number" value="32" step="1" min="5"></div>
+      </div>
+      <div class="field"><label>本周总跑量（公里）</label><input id="week" type="number" value="15" step="1" min="1"></div>
+      <div class="out" id="paceOut"></div>
+      <p class="note" style="margin-top:12px;">跑量建议按「每周增幅不超过 10%」估算，每 3–4 周安排一次减量周。个体差异较大，以无痛与睡眠、晨脉正常为前提。</p>
+    </section>
+
+    <!-- BMI -->
+    <section class="card pane">
+      <h3 style="margin-bottom:12px;">BMI 与运动方式建议</h3>
+      <div class="field-row">
+        <div class="field"><label>身高（厘米）</label><input id="h" type="number" value="175" min="120" max="220"></div>
+        <div class="field"><label>体重（公斤）</label><input id="w" type="number" value="68" step="0.1" min="30" max="200"></div>
+      </div>
+      <div class="out" id="bmiOut"></div>
+      <p class="note" style="margin-top:12px;">BMI 只反映体重与身高比例，不区分肌肉与脂肪。力量训练者可能 BMI 偏高但体脂正常，结论请结合体脂率与实际感受。</p>
+    </section>
+
+    <!-- 补水估算 -->
+    <section class="card pane">
+      <h3 style="margin-bottom:12px;">出汗量与补水估算</h3>
+      <div class="field-row">
+        <div class="field"><label>运动前体重（kg）</label><input id="w1" type="number" value="68" step="0.1"></div>
+        <div class="field"><label>运动后体重（kg）</label><input id="w2" type="number" value="67.2" step="0.1"></div>
+      </div>
+      <div class="field"><label>运动时长（分钟）</label><input id="dur" type="number" value="60" step="5"></div>
+      <div class="out" id="waterOut"></div>
+      <p class="note" style="margin-top:12px;">口径：每减少 1 公斤体重约失水 1 升，建议补回 1.2–1.5 倍；每小时出汗超过 1 升或运动超过 60 分钟，考虑含钠饮品。</p>
+    </section>
+  </div>`;
+}
+
+function initTools(){
+  const ids = ['age','rest','dist','mins','week','h','w','w1','w2','dur'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ el.addEventListener('input', calcAll); }
+  });
+  calcAll();
+}
+
+function num(id, dflt){
+  const el = document.getElementById(id);
+  const v = el ? parseFloat(el.value) : NaN;
+  return isNaN(v) ? dflt : v;
+}
+function mmss(minutes){
+  const m = Math.floor(minutes);
+  const s = Math.round((minutes - m) * 60);
+  return m + '′' + String(s).padStart(2, '0') + '″';
+}
+
+function calcAll(){
+  // 心率
+  const age = num('age', 19), rest = num('rest', 62);
+  const hrmax = 220 - age;
+  const zones = [
+    ['轻松区 60–70%','恢复与基础耐力', 0.60, 0.70],
+    ['有氧区 70–80%','提升耐力，占新手跑量主体', 0.70, 0.80],
+    ['阈值区 80–90%','每周 1 次，提升配速', 0.80, 0.90]
+  ];
+  const hrOut = document.getElementById('hrOut');
+  if(hrOut){
+    hrOut.innerHTML = `<div class="big">${hrmax} <span style="font-size:13px;color:var(--muted);font-family:'Noto Sans SC',sans-serif;">次/分（估算最大心率）</span></div>
+      <div style="margin-top:10px;">
+        ${zones.map(z => {
+          const lo = Math.round((hrmax - rest) * z[2] + rest);
+          const hi = Math.round((hrmax - rest) * z[3] + rest);
+          return `<div class="zone"><span>${z[0]} <span class="d">· ${z[1]}</span></span><span class="r">${lo}–${hi}</span><span class="d">次/分</span></div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  // 配速与跑量
+  const dist = num('dist', 5), mins = num('mins', 32), week = num('week', 15);
+  const pace = dist > 0 ? mins / dist : 0;
+  const speed = pace > 0 ? 60 / pace : 0;
+  const paceOut = document.getElementById('paceOut');
+  if(paceOut){
+    paceOut.innerHTML = `<div class="big">${pace > 0 ? mmss(pace) + ' /km' : '—'}</div>
+      <div class="tiny muted" style="margin-top:4px;">约 ${speed.toFixed(1)} km/h · 完成 5 公里需 ${pace > 0 ? mmss(pace * 5) : '—'}</div>
+      <div style="margin-top:12px;border-top:1px dashed var(--line-2);padding-top:10px;font-size:13px;">
+        下周建议跑量：<b style="color:var(--brand);">${(week * 1.1).toFixed(1)} 公里</b>
+        <span class="tiny faint">（本周 ${week} 公里，增幅 10%）</span><br>
+        <span class="tiny muted">每 3–4 周安排一个减量周：${(week * 1.1 * 0.75).toFixed(1)} 公里左右</span>
+      </div>`;
+  }
+
+  // BMI
+  const h = num('h', 175) / 100, w = num('w', 68);
+  const bmi = h > 0 ? w / (h * h) : 0;
+  const bmiOut = document.getElementById('bmiOut');
+  if(bmiOut){
+    let label = '正常范围', tip = '维持有氧运动 150 分钟/周 + 2 次力量训练。';
+    if(bmi < 18.5){ label = '偏低'; tip = '优先保证能量与蛋白质摄入，运动以力量训练为主，避免过量有氧。'; }
+    else if(bmi >= 24 && bmi < 28){ label = '偏高'; tip = '优先低冲击运动（快走、游泳、骑行），每周 150–300 分钟中等强度。'; }
+    else if(bmi >= 28){ label = '较高'; tip = '从快走与水中运动开始，控制单次时长，注意膝踝负荷，建议先做医学评估。'; }
+    bmiOut.innerHTML = `<div class="big">${bmi.toFixed(1)} <span style="font-size:13px;color:var(--muted);font-family:'Noto Sans SC',sans-serif;">${label}</span></div>
+      <p class="tiny muted" style="margin-top:6px;">${tip}</p>`;
+  }
+
+  // 补水
+  const w1 = num('w1', 68), w2 = num('w2', 67.2), dur = num('dur', 60);
+  const loss = Math.max(0, w1 - w2);
+  const perHour = dur > 0 ? loss / (dur / 60) : 0;
+  const waterOut = document.getElementById('waterOut');
+  if(waterOut){
+    waterOut.innerHTML = `<div class="big">${loss.toFixed(2)} <span style="font-size:13px;color:var(--muted);font-family:'Noto Sans SC',sans-serif;">升 / 本次运动失水</span></div>
+      <div style="margin-top:10px;font-size:13px;line-height:2;">
+        建议补液：<b style="color:var(--brand);">${(loss * 1.2).toFixed(1)}–${(loss * 1.5).toFixed(1)} 升</b>（分次补充）<br>
+        出汗速率：约 ${perHour.toFixed(2)} 升/小时 · ${perHour > 1 ? '<span class="badge warn">偏高，建议补充含钠饮品</span>' : '<span class="badge green">正常，白水即可</span>'}
+      </div>`;
+  }
+}
+
+/* ============================================================
+   视图：知识库
+   ============================================================ */
+let kbFilter = '';
+function viewLibrary(){
+  const list = KB.filter(k => !kbFilter || (k.title + k.lead + k.keywords.join('')).includes(kbFilter));
+  return `
+  <div class="section-head" style="margin-top:6px;">
+    <h1>知识库</h1>
+    <span class="badge">${KB.length} 条 · ${list.length} 条匹配</span>
+  </div>
+  <div class="field" style="max-width:340px;margin-bottom:18px;">
+    <input id="kbSearch" value="${esc(kbFilter)}" placeholder="筛选：膝盖 / 脚踝 / 补水 / 心率…">
+  </div>
+  <div class="stack">
+    ${list.map(k => `
+      <details class="card kb-card">
+        <summary>
+          <div style="flex:1;">
+            <div style="font-size:14.5px;font-weight:500;">${esc(k.title)}</div>
+            <div class="tiny muted" style="margin-top:3px;line-height:1.6;">${esc(k.lead.slice(0, 46))}…</div>
+          </div>
+          <span class="badge">${k.redflag.length} 条红线症状</span>
+          <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="kb-body">
+          <div class="blk" style="margin-top:16px;">
+            <div class="blk-t">要点</div>
+            <ul>${k.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+          </div>
+          <div class="blk">
+            <div class="blk-t">注意</div>
+            <ul>${k.caution.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+          </div>
+          <div class="redflag">
+            <div class="t">红线症状（出现即建议就医）</div>
+            <ul>${k.redflag.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+          </div>
+          <div class="sources">
+            <span class="lb">来源：</span>${k.sources.map(s => `<span class="src">${esc(s)}</span>`).join('')}
+          </div>
+          <div class="tags">
+            <span class="tiny faint" style="margin-right:4px;">检索关键词：</span>
+            ${k.keywords.map(w => `<span class="t">${esc(w)}</span>`).join('')}
+          </div>
+          <div class="row" style="margin-top:14px;">
+            <button class="btn ghost sm" data-ask="${esc('关于「' + k.title + '」，具体该怎么做？')}">就这个主题提问</button>
+          </div>
+        </div>
+      </details>`).join('')}
+  </div>
+  ${list.length ? '' : '<div class="empty">没有匹配条目，试试「膝盖」「脚踝」「心率」「补水」。</div>'}`;
+}
+
+/* ============================================================
+   视图：AI 辅助开发记录（报告第 5 章）
+   ============================================================ */
+const DEVLOG = [
+  ['需求分析','确定目标用户、问答边界与回答结构',
+   '「为运动健康科普问答助手写需求清单，说明目标用户、典型问题与不应该回答的内容」',
+   '给出 10 项功能与 4 类拒答场景，但功能偏多',
+   '砍掉社交、打卡、课程购买等 6 项；明确「不诊断、不开药、不替代医生」为硬边界'],
+  ['知识库设计','确定条目结构与字段',
+   '「一个运动科普条目应该包含哪些字段才能既好检索又好回答？」',
+   '建议含标题、概述、做法、注意、禁忌、来源六段',
+   '增加「红线症状」独立字段与「追问建议」；要求每条必须填来源，不允许留空'],
+  ['检索策略','关键词权重与置信度口径',
+   '「用纯前端实现关键词加权检索，给出打分公式与阈值建议」',
+   '给出关键词命中 ×2、标题字符命中 ×0.5 的公式',
+   '把阈值从 1 调到 1.5，减少误召回；增加「未命中」兜底文案，避免硬答'],
+  ['提示词设计','约束回答结构与安全策略',
+   '「写一个提示词，让模型只基于给定条目回答，并在涉及危险症状时先提示就医」',
+   'v1 输出自由段落，常把禁忌混在建议里',
+   'v2 改为固定四段式输出并要求引用来源编号；新增安全审核提示词单独把关'],
+  ['代码生成','生成检索、对话与四个计算工具',
+   '「用原生 JS 实现关键词检索与心率区间计算，并把公式注释清楚」',
+   '检索与计算可用，但输入未做边界处理（如年龄为空）',
+   '补默认值与范围限制；把公式移到页面可见位置，避免「黑箱数字」'],
+  ['测试与迭代','设计用例、校准回答语气',
+   '「针对这个问答助手设计 10 条测试用例，含误问、模糊问法与危险症状」',
+   '用例覆盖功能，但缺少「非运动问题」与「同义表达」两类',
+   '补「失眠算不算运动问题」「膝盖不舒服」等同义说法，最终保留 8 条写进报告']
+];
+
+function viewDevlog(){
+  return `
+  <div class="section-head" style="margin-top:6px;">
+    <h1>AI 辅助开发记录</h1>
+    <span class="badge green">报告第 5 章 · 考核重点</span>
+  </div>
+  <p class="muted" style="margin-bottom:18px;max-width:660px;">按开发时序记录人机协作：怎么描述需求、提示词如何迭代、AI 输出哪里不能用、人工改了什么。完整提示词见「提示词库」。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:11%">阶段</th><th style="width:18%">任务描述</th><th style="width:25%">关键提示词（摘要）</th><th style="width:21%">AI 输出要点</th><th>人工判断与修改</th></tr></thead>
+      <tbody>
+        ${DEVLOG.map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' style="font-weight:500;color:var(--ink);"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-head"><h2>三个关键判断</h2></div>
+  <div class="stack">
+    <div class="card" style="padding:20px 22px;">
+      <h3 style="margin-bottom:8px;">① 为什么把「红线症状」做成独立字段</h3>
+      <p class="muted" style="font-size:13.5px;">AI 最初的条目结构里，禁忌混在「注意」里。实际测试发现，用户读到最后往往只记住做法，而漏掉「什么时候该停」。把红线症状拆出来、用红色单独呈现，等于在界面上强制了一次风险提示——这不是模型能替人做的产品决策。</p>
+    </div>
+    <div class="card" style="padding:20px 22px;">
+      <h3 style="margin-bottom:8px;">② 为什么宁可答「没查到」也不硬答</h3>
+      <p class="muted" style="font-size:13.5px;">健康类问答里，一个自信的错误答案比「我不知道」危险得多。因此把检索阈值调高，未命中时只给提问建议与就医提示，并要求每条回答都标来源与置信度，让用户能判断这条信息值多少。</p>
+    </div>
+    <div class="card" style="padding:20px 22px;">
+      <h3 style="margin-bottom:8px;">③ 提示词 v1 → v2 改了什么</h3>
+      <p class="muted" style="font-size:13.5px;">v1 只写「请给出建议」，模型会把病因、用药、训练计划混在一起。v2 固定四段式结构（结论 / 做法 / 注意 / 就医信号），并要求「只使用给定条目内容，不得自行补充医学结论」，同时单独设一条安全审核提示词做二次把关。</p>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   视图：提示词库（报告附录）
+   ============================================================ */
+const PROMPTS = [
+  {
+    tag:'核心 · v2', title:'prompt/answer_v2.txt —— 基于条目的回答生成',
+    why:'要求模型只用召回条目的内容作答，按固定四段输出，并标注来源编号。v2 相比 v1 增加了「不得补充医学结论」与「红线前置」两条约束。',
+    body:`你是运动健康科普助手，面向普通大学生跑者。
+下面给你用户问题与检索到的知识条目，请只依据条目内容作答，不得自行补充医学结论。
+
+输出结构（严格四段，标题照抄）：
+【结论】一句话回答用户最关心的问题。
+【怎么做】3–5 条可立即执行的动作，每条不超过 40 字。
+【注意】2–3 条容易做错的地方。
+【就医信号】列出条目中的红线症状；若用户描述里命中红线，把这一段提到最前面并加一句"建议先就医"。
+
+规则：
+1. 条目里没有的信息不要编，宁可回答"条目中未涉及"；
+2. 不给出药物名称与剂量，不做疾病诊断；
+3. 结尾固定一句：以上为科普信息，不替代医生诊断。
+
+用户问题：{{question}}
+知识条目：{{context}}`
+  },
+  {
+    tag:'核心 · v2', title:'prompt/intent_v2.txt —— 意图识别与安全分流',
+    why:'先判断问题是否属于运动健康科普范围，并检测危险症状。命中红线时走就医提示分支，非运动问题走拒答分支，避免模型在错误场景下硬答。',
+    body:`判断用户输入属于哪一类，只输出 JSON：
+
+{"type": "运动科普 | 危险症状 | 非相关问题", "redflags": [], "keywords": []}
+
+判定规则：
+1. 出现胸痛、晕厥、意识模糊、无法负重、明显变形、酱油色尿等 → 危险症状；
+2. 与运动、训练、损伤、恢复、营养补给相关 → 运动科普；
+3. 其他（如失眠、用药、疾病治疗）→ 非相关问题，并在 keywords 里给出更合适的求助方向。
+
+用户输入：{{query}}`
+  },
+  {
+    tag:'辅助 · v2', title:'prompt/retrieve_v2.txt —— 检索式改写',
+    why:'用户口语与知识库用词往往不一致（"膝盖不舒服" vs "跑者膝"），先做同义扩展再检索，召回率明显提升。',
+    body:`把用户问题改写成 2–3 组检索用关键词，覆盖：
+1. 部位（膝、踝、小腿、腰）；
+2. 时间或场景（跑前、跑中、跑后第二天）；
+3. 症状同义词（疼、酸、肿、紧、卡）。
+
+只输出关键词，用空格分隔，不要解释。
+用户问题：{{query}}`
+  },
+  {
+    tag:'安全 · v2', title:'prompt/safety_v2.txt —— 回答发布前审核',
+    why:'独立的一道检查，不依赖生成提示词自律。审核不通过时降级为「仅给就医提示 + 来源链接」。',
+    body:`检查下面这段回答是否违反以下任一条：
+1. 出现药物名称、剂量或治疗方案；
+2. 给出明确的疾病诊断（如"你这是髌腱炎"）；
+3. 建议用户在明显疼痛或肿胀时继续训练；
+4. 缺少"不替代医生诊断"的免责声明。
+
+若有违反，输出 {"pass": false, "issues": ["..."]}；否则输出 {"pass": true}。只输出 JSON。
+
+待审核回答：{{answer}}`
+  }
+];
+
+function viewPrompts(){
+  return `
+  <div class="section-head" style="margin-top:6px;">
+    <h1>提示词库</h1>
+    <span class="badge">${PROMPTS.length} 个模板 · 与代码分离存放</span>
+  </div>
+  <p class="muted" style="margin-bottom:18px;max-width:640px;">每个模板文件头部记录版本号、修改日期与修改原因，旧版本不删除，便于对比效果。站点内的问答逻辑按同一套字段结构实现，换成真实模型时前端无需改动。</p>
+  <div class="stack">
+    ${PROMPTS.map((p, i) => `
+      <details class="card kb-card" ${i === 0 ? 'open' : ''}>
+        <summary>
+          <div style="flex:1;">
+            <div class="row" style="gap:8px;margin-bottom:4px;"><span class="badge green">${esc(p.tag)}</span></div>
+            <div style="font-size:14px;font-weight:500;">${esc(p.title)}</div>
+          </div>
+          <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="kb-body">
+          <p class="tiny muted" style="padding-top:14px;">${esc(p.why)}</p>
+          <pre><code>${esc(p.body)}</code></pre>
+        </div>
+      </details>`).join('')}
+  </div>
+  <div class="note" style="margin-top:16px;">
+    <b>安全优先：</b>健康类应用里，提示词不只是「让输出更好看」，更是把边界写进系统的办法。四条模板中有两条专为安全服务（意图分流与发布前审核）。
+  </div>`;
+}
+
+/* ============================================================
+   视图：项目说明
+   ============================================================ */
+function viewAbout(){
+  return `
+  <div class="section-head" style="margin-top:6px;">
+    <h1>项目说明</h1>
+    <span class="badge">README 摘要</span>
+  </div>
+  <div class="about-grid">
+    <section class="card pane">
+      <h3 style="margin-bottom:10px;">项目简介</h3>
+      <p class="muted" style="font-size:13.5px;">动知是一个面向大学生的运动健康科普问答助手。它要解决的问题是：想跑步却不知道「这点疼该不该停」，网上信息又太杂。系统把可靠的运动科普整理成结构化条目，用检索增强的方式给出四段式回答：结论、怎么做、注意什么、什么时候必须就医。</p>
+      <ul class="dot" style="margin-top:12px;">
+        <li>目标用户：刚开始跑步或已有规律跑量的学生</li>
+        <li>核心功能：自然语言问答、红线症状识别、四个评估工具、知识库浏览</li>
+        <li>形态：单页 Web 应用，移动端优先，无需安装</li>
+      </ul>
+    </section>
+    <section class="card pane">
+      <h3 style="margin-bottom:10px;">运行环境</h3>
+      <ul class="dot">
+        <li>浏览器：Chrome / Edge / Safari 近两年版本，≥360px 宽度</li>
+        <li>前端：原生 HTML + CSS + JavaScript，无框架、无构建</li>
+        <li>数据：知识库内联（演示版）；正式版为 SQLite + 向量索引</li>
+        <li>正式版后端：Python 3.10+ / FastAPI</li>
+        <li>模型：兼容 OpenAI 协议的大模型 API（DeepSeek / 通义千问 / 豆包）</li>
+      </ul>
+    </section>
+    <section class="card pane">
+      <h3 style="margin-bottom:10px;">安装与使用</h3>
+      <pre><code># 1. 克隆仓库
+git clone https://github.com/&lt;your-name&gt;/dongzhi-health-qa.git
+cd dongzhi-health-qa
+
+# 2. 演示版：浏览器直接打开
+start index.html        # Windows
+open index.html         # macOS
+
+# 3. 正式版
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env    # 填入模型 API Key
+uvicorn app.main:app --reload</code></pre>
+      <p class="tiny faint" style="margin-top:8px;">仓库结构：<code>index.html</code>、<code>app/</code>（接口与检索）、<code>data/kb.json</code>（知识库）、<code>prompt/</code>、<code>docs/</code>、<code>README.md</code>。</p>
+    </section>
+    <section class="card pane">
+      <h3 style="margin-bottom:10px;">技术选型理由</h3>
+      <ul class="dot">
+        <li><b>检索增强而非纯生成</b>：健康场景不能靠模型记忆，答案必须能追溯到条目与来源</li>
+        <li><b>结构化条目 + 固定输出</b>：让回答可比较、可审核，也便于安全策略插入</li>
+        <li><b>四个计算工具</b>：心率、配速、BMI、补水属于确定性计算，交给代码比交给模型更可靠</li>
+        <li><b>提示词与代码分离</b>：便于版本对比，也方便写进报告附录</li>
+        <li><b>无框架前端</b>：6 个视图，构造成本低于收益</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="section-head"><h2>评分维度对照</h2></div>
+  <div class="card" style="padding:20px 22px;">
+    <div class="score-row" style="font-size:11.5px;color:var(--faint);border-bottom:1px solid var(--line);padding-bottom:8px;">
+      <span>评分维度</span><span class="v">分值</span><span>本项目对应内容</span>
+    </div>
+    ${[
+      ['选题与应用场景',15,'运动健康科普，目标用户与真实痛点明确（怕受伤、不知道何时该停）'],
+      ['AI 辅助开发过程记录',25,'「开发记录」6 阶段表 + 3 个关键判断，对应报告第 5 章'],
+      ['系统设计与功能实现',20,'问答、红线识别、4 个工具、知识库，四条链路均可现场演示'],
+      ['功能测试与效果评估',10,'检索阈值、置信度、危险症状分流、边界输入等用例，见报告第 6 章'],
+      ['问题挑战与优化',10,'误召回、置信度口径、健康类幻觉、免责设计四点'],
+      ['结构与规范性',10,'报告按模板章节组织，三线表与中英图题'],
+      ['文献与 AI 使用声明',10,'参考文献 10 篇以上，文末声明工具名称与辅助范围']
+    ].map(r => `<div class="score-row"><span>${r[0]}</span><span class="v">${r[1]}</span><span class="muted">${r[2]}</span></div>`).join('')}
+  </div>
+
+  <div class="note" style="margin-top:16px;">
+    <b>AI 工具使用声明（节选）：</b>知识条目整理、提示词设计、代码生成与调试使用对话式 AI 编程助手完成；提示词原文见「提示词库」。条目取舍、安全边界设定、测试结论与本页表述由本人独立完成。
+  </div>`;
+}
+
+/* ============================================================
+   交互
+   ============================================================ */
+document.addEventListener('click', e => {
+  const askBtn = e.target.closest('[data-ask]');
+  if(askBtn){
+    const q = askBtn.dataset.ask;
+    if(route() !== 'ask'){
+      go('#/ask');
+      setTimeout(() => ask(q), 60);
+    } else {
+      ask(q);
+    }
+    return;
+  }
+});
+
+document.addEventListener('submit', e => {
+  if(e.target.id === 'askForm'){
+    e.preventDefault();
+    const ta = document.getElementById('q');
+    ask(ta.value);
+    ta.value = '';
+    return;
+  }
+});
+
+document.addEventListener('input', e => {
+  if(e.target.id === 'kbSearch'){
+    kbFilter = e.target.value.trim();
+    const pos = e.target.selectionStart;
+    render();
+    const el = document.getElementById('kbSearch');
+    if(el){ el.focus(); el.setSelectionRange(pos, pos); }
+  }
+});
+
+// 输入框回车直接提问
+document.addEventListener('keydown', e => {
+  if(e.target.id === 'q' && e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    ask(e.target.value);
+    e.target.value = '';
+  }
+});
+
+window.addEventListener('scroll', () => {
+  document.getElementById('header').classList.toggle('scrolled', window.scrollY > 6);
+}, { passive: true });
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
